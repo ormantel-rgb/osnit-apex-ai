@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSNIT APEX AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080a12;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;border-bottom:1px solid #242943}
+header h1{color:#8b7cff;letter-spacing:4px;margin:0}
+header p{color:#9299b5}
+main{max-width:850px;margin:35px auto;padding:18px}
+.orb{width:155px;height:155px;margin:30px auto;border-radius:50%;background:radial-gradient(circle,#a99aff,#4934b8,#11152c);box-shadow:0 0 55px #755cff;display:grid;place-items:center;font-size:40px}
+.panel{background:#111526;border:1px solid #292f4b;border-radius:18px;padding:20px;margin:18px 0}
+button{background:#7057ed;color:white;border:0;padding:14px 18px;border-radius:12px;font-size:15px;margin:5px;cursor:pointer}
+button:hover{background:#927fff}
+input{width:100%;padding:15px;border-radius:10px;border:1px solid #414765;background:#080c19;color:white;margin:10px 0}
+#answer{color:#b9afff;line-height:1.6}
+video{width:100%;border-radius:15px;margin-top:12px}
+footer{text-align:center;color:#666;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>OSNIT APEX AI</h1>
+<p>Akıllı Kontrol Merkezi</p>
+</header>
+<main>
+<div class="orb">AI</div>
+<div class="panel">
+<h2>Merhaba, ben OSNIT.</h2>
+<p>Sesinle veya dokunarak beni yönetebilirsin.</p>
+<button onclick="speak('Merhaba! Ben OSNIT yapay zekâ asistanıyım.')">Beni Dinle</button>
+<button onclick="listen()">🎙️ Sesli Komut</button>
+<p id="answer">Seni dinlemeye hazırım.</p>
+</div>
+<div class="panel">
+<h2>Yapay Zekâ Komut Merkezi</h2>
+<input id="command" placeholder="OSNIT'e bir komut yaz...">
+<button onclick="runCommand()">Komutu Gönder</button>
+</div>
+<div class="panel">
+<h2>Kamera ve Görsel Kontrol</h2>
+<p>Kameranı isteğe bağlı olarak açabilirsin.</p>
+<button onclick="camera()">📷 Kamerayı Aç</button>
+<video id="video" autoplay playsinline></video>
+</div>
+</main>
+<footer>OSNIT APEX AI © 2026</footer>
+<script>
+function speak(text){
+document.getElementById('answer').textContent=text;
+speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+function listen(){
+if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
+speak('Tarayıcınız sesli komut özelliğini desteklemiyor.');
+return;
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const r=new SR();
+r.lang='tr-TR';
+r.onresult=e=>{
+document.getElementById('command').value=e.results[0][0].transcript;
+runCommand();
+};
+r.start();
+}
+function runCommand(){
+const c=document.getElementById('command').value.toLowerCase();
+if(c.includes('merhaba'))speak('Merhaba! OSNIT hizmetinde.');
+else if(c.includes('saat'))speak('Cihazının saatini kontrol edebilirsin.');
+else if(c.includes('kamera'))camera();
+else if(c.includes('yardım'))speak('Sesli komut, yazılı komut ve kamera özelliklerini kullanabilirsin.');
+else speak('Komutunu aldım. Bu özellik henüz temel sürümde.');
+}
+async function camera(){
+try{
+const stream=await navigator.mediaDevices.getUserMedia({video:true});
+document.getElementById('video').srcObject=stream;
+speak('Kamera açıldı.');
+}catch(e){speak('Kamera izni verilmedi veya kamera kullanılamıyor.');}
+}
+</script>
+</body>
+</html>
